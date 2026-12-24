@@ -230,6 +230,23 @@ const labelClass = "block text-xs font-bold uppercase tracking-wider text-gray-5
     const messageField = form.querySelector('[name="message"]') as HTMLTextAreaElement | null;
     const phoneField = form.querySelector('[name="phone"]') as HTMLInputElement | null;
 
+    // Roundup sweepstakes: prefill from ?roundup_code=ABC123&roundup_type=inspection|repair|replacement
+    const params = new URLSearchParams(window.location.search);
+    const roundupCode = (params.get('roundup_code') || '').trim();
+    if (/^[A-Za-z0-9_-]{3,32}$/.test(roundupCode) && messageField && !messageField.value) {
+      messageField.value = `Roundup code: ${roundupCode}`;
+    }
+    const roundupServices: Record<string, string> = {
+      inspection: 'Roof Inspection',
+      repair: 'Roof Repair',
+      replacement: 'Roof Replacement',
+    };
+    const roundupService = roundupServices[(params.get('roundup_type') || '').toLowerCase()];
+    const serviceField = form.querySelector('[name="service"]') as HTMLSelectElement | null;
+    if (roundupService && serviceField && !serviceField.value) {
+      serviceField.value = roundupService;
+    }
+
     const showMessage = (text: string, isError: boolean) => {
       if (!messageEl) return;
       messageEl.textContent = text;
